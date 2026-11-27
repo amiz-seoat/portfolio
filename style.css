@@ -2023,3 +2023,11 @@ body::-webkit-scrollbar-thumb {
   justify-self: center;
   width: 100%;
 }
+
+.learning-card {
+  align-items: center;
+}
+
+.learning-card h4:last-child {
+  margin-bottom: 0;
+}
