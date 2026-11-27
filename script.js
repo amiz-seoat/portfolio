@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
     createParticles();
     init3DElements();
     animateSkillBadges();
+    const yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = new Date().getFullYear();
     window.addEventListener('scroll', () => {
       const header = document.getElementById('header');
       if (window.scrollY > 100) {
@@ -220,11 +222,53 @@ document.addEventListener('DOMContentLoaded', () => {
         : 'Send Message';
     }
 
-    function isAccessKeyConfigured() {
-      return (
-        config.accessKey &&
-        config.accessKey !== 'YOUR_ACCESS_KEY_HERE'
+    const recipientEmail = config.recipientEmail || 'abduselammiz6@gmail.com';
+    const web3formsKey = (config.web3formsAccessKey || config.accessKey || '').trim();
+    const useWeb3Forms = web3formsKey && web3formsKey !== 'YOUR_ACCESS_KEY_HERE';
+
+    async function sendViaWeb3Forms(formData) {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: web3formsKey,
+          subject: `Portfolio Contact from ${formData.name}`,
+          from_name: formData.name,
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          botcheck: '',
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Unable to send your message. Please try again.');
+      }
+    }
+
+    async function sendViaFormSubmit(formData) {
+      const response = await fetch(
+        `https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            message: formData.message,
+            _subject: `Portfolio Contact from ${formData.name}`,
+            _replyto: formData.email,
+            _template: 'table',
+            _captcha: 'false',
+            _honey: '',
+          }),
+        }
       );
+      const data = await response.json().catch(() => ({}));
+      // FormSubmit returns success as the string "true"
+      if (!response.ok || String(data.success) !== 'true') {
+        throw new Error(data.message || 'Unable to send your message. Please try again.');
+      }
     }
 
     function validateForm() {
@@ -281,40 +325,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const formData = validateForm();
       if (!formData) return;
 
-      if (!isAccessKeyConfigured()) {
-        showFormStatus(
-          'error',
-          'Contact form is not configured yet. Add your free Web3Forms access key in contact-config.js (get one at web3forms.com).'
-        );
-        return;
-      }
-
       setLoading(true);
 
       try {
-        const response = await fetch(WEB3FORMS_ENDPOINT, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            access_key: config.accessKey,
-            subject: `Portfolio Contact from ${formData.name}`,
-            from_name: formData.name,
-            name: formData.name,
-            email: formData.email,
-            message: formData.message,
-            botcheck: '',
-          }),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-          throw new Error(
-            data.message || 'Unable to send your message. Please try again.'
-          );
+        if (useWeb3Forms) {
+          await sendViaWeb3Forms(formData);
+        } else {
+          await sendViaFormSubmit(formData);
         }
 
         form.reset();
@@ -324,10 +341,13 @@ document.addEventListener('DOMContentLoaded', () => {
           'Your message has been sent successfully! I will get back to you soon.'
         );
       } catch (error) {
-        const fallbackEmail = config.recipientEmail || 'abduselammiz6@gmail.com';
+        const reason =
+          error instanceof TypeError
+            ? 'Network error: please check your connection and try again.'
+            : error.message || 'Something went wrong.';
         showFormStatus(
           'error',
-          `${error.message || 'Something went wrong.'} You can also email me directly at ${fallbackEmail}.`
+          `${reason} You can also email me directly at ${recipientEmail}.`
         );
       } finally {
         setLoading(false);

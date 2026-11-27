@@ -1,12 +1,17 @@
 /**
- * Contact form configuration (Web3Forms)
+ * Contact form configuration
  *
- * Setup (one-time, ~1 minute):
- * 1. Go to https://web3forms.com
- * 2. Enter abduselammiz6@gmail.com and create a free access key
- * 3. Paste the key below and save this file
+ * The form works out of the box through FormSubmit (https://formsubmit.co),
+ * which forwards each message to `recipientEmail`. No account or key needed.
+ *
+ * One-time activation: the very first message sent from the live site makes
+ * FormSubmit email an "Activate Form" link to `recipientEmail`. Click it once,
+ * and every later message is delivered.
+ *
+ * Optional: to use Web3Forms instead, create a free access key at
+ * https://web3forms.com and paste it into `web3formsAccessKey`.
  */
 window.CONTACT_CONFIG = {
-  accessKey: 'YOUR_ACCESS_KEY_HERE',
   recipientEmail: 'abduselammiz6@gmail.com',
+  web3formsAccessKey: '',
 };
