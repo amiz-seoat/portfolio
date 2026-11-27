@@ -13,5 +13,5 @@
  */
 window.CONTACT_CONFIG = {
   recipientEmail: 'abduselammiz6@gmail.com',
-  web3formsAccessKey: '',
+  web3formsAccessKey: 'ad9d7e06-bdd9-4fcd-a6a0-af90edb5e4cb',
 };
