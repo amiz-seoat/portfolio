@@ -246,21 +246,27 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Sends through the site's own /api/contact function (api/contact.js),
-    // which forwards the message to FormSubmit.
     async function sendViaFormSubmit(formData) {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-          botcheck: '',
-        }),
-      });
+      const response = await fetch(
+        `https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            message: formData.message,
+            _subject: `Portfolio Contact from ${formData.name}`,
+            _replyto: formData.email,
+            _template: 'table',
+            _captcha: 'false',
+            _honey: '',
+          }),
+        }
+      );
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success) {
+      // FormSubmit returns success as the string "true"
+      if (!response.ok || String(data.success) !== 'true') {
         throw new Error(data.message || 'Unable to send your message. Please try again.');
       }
     }
