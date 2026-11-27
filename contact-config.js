@@ -1,15 +1,12 @@
 /**
  * Contact form configuration
  *
- * The form works out of the box through FormSubmit (https://formsubmit.co),
- * which forwards each message to `recipientEmail`. No account or key needed.
+ * Messages are sent through Web3Forms (https://web3forms.com) using the access
+ * key below, and delivered to the email the key was created with. The key is
+ * meant to be public: it only lets people send messages to that inbox.
  *
- * One-time activation: the very first message sent from the live site makes
- * FormSubmit email an "Activate Form" link to `recipientEmail`. Click it once,
- * and every later message is delivered.
- *
- * Optional: to use Web3Forms instead, create a free access key at
- * https://web3forms.com and paste it into `web3formsAccessKey`.
+ * If `web3formsAccessKey` is empty, the form falls back to FormSubmit, which
+ * needs a one-time activation per website address.
  */
 window.CONTACT_CONFIG = {
   recipientEmail: 'abduselammiz6@gmail.com',
