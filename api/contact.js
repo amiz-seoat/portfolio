@@ -52,12 +52,9 @@ module.exports = async (req, res) => {
         _captcha: 'false',
       }),
     });
-    const raw = await response.text();
-    let data = {};
-    try { data = JSON.parse(raw); } catch {}
+    const data = await response.json().catch(() => ({}));
     if (!response.ok || String(data.success) !== 'true') {
-      console.error('FormSubmit error', response.status, raw.slice(0, 300));
-      return res.status(502).json({ success: false, message: data.message || 'Unable to send your message. Please try again.', debug: `${response.status} ${raw.slice(0, 200)}` });
+      return res.status(502).json({ success: false, message: data.message || 'Unable to send your message. Please try again.' });
     }
     return res.status(200).json({ success: true });
   } catch (err) {
